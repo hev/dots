@@ -492,7 +492,10 @@ and bridges Media Streams to server-side Gemini Live. The server enforces an
 exact E.164 number allowlist, one active call, a length cap, synchronous answering
 machine detection, signed callbacks/upgrades, and a single-use stream token
 bound to the call SID. Only `AnsweredBy=human` connects; voicemail, fax and unknown
-results hang up. Live is off by default, so `dial()` returns a dry-run summary
+results hang up. Twilio signs the stream upgrade over the `wss://` URL it was given
+in `<Stream url>`; `authorizeStream` checks that form (and the trailing-slash and
+`https://` forms a host may present), so a host that sees the upgrade as `https://`
+still verifies it. Live is off by default, so `dial()` returns a dry-run summary
 without contacting either service.
 
 ```ts
@@ -520,6 +523,7 @@ const result = await calls.dial("+14155550101");
 // Your fetch router delegates POST /phone/answer and /phone/status:
 const route = (request: Request) => calls.handle(request);
 
+// Hold calls also delegate POST /phone/adam and /phone/transcript.
 // In the host's GET /phone/stream upgrade handler:
 async function acceptStream(request: Request, accept: () => PhoneSocket) {
   if (!await calls.authorizeStream(request)) return new Response("Forbidden", { status: 403 });
@@ -535,10 +539,27 @@ Keep Twilio/Gemini credentials on the server. Use the exact externally visible
 HTTPS URL when constructing requests behind a proxy, preserving query strings
 and every form field for signature verification. The public origin must use
 standard HTTPS port 443. Serve the matching WSS path with a valid certificate.
-Gemini setup stays server-owned and exposes no tools; its key is never sent to
+Gemini setup stays server-owned and exposes no tools (except the hold tools below); its key is never sent to
 Twilio or the client. Audio is raw mu-law at 8 kHz on Twilio, PCM16 at 16 kHz into
 Gemini, and PCM16 at 24 kHz out, converted incrementally across frame boundaries.
 Interrupted Gemini output clears Twilio's playback buffer.
+
+### Hold for me
+
+`hold: { bridgeTo }` turns a call into a customer-service hold: answering-machine
+detection is off (phone menus are machines), and the model gets four tools.
+`press_digits` plays one or two keys with `<Play digits>` and reconnects the
+stream with a fresh token while the Gemini session stays; a key is accepted only
+if the menu offered it in the last minute (0 always), so the model cannot type
+numbers it was never given. `waiting_on_hold` marks the hold. `connect_adam`
+needs the model to have just said it is an AI assistant, rings `bridgeTo` once
+(press 1 to join, so a voicemail is never bridged), then moves the line into a
+Twilio Conference with `endConferenceOnExit` and real-time transcription posted
+to `/phone/transcript`; the model is released while the humans talk. No answer
+in `ringSeconds` (+20 s for the screen) tells the model to say goodbye; it hangs up
+with `end_call` or 45 s later. Gemini sessions resume across `goAway` with the
+latest resumption handle; on hold, low start-of-speech sensitivity keeps music
+from opening turns. `onEvent` reports transcript lines, keys, hold and bridge.
 
 Run one long-lived coordinator per caller and route all callbacks and streams to
 it. The in-memory lock is per adapter instance; do not create one per request or
