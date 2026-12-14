@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The repo's own acceptance checks, for Mini (see AGENTS.md). Run in a fresh
+// The repo's own acceptance checks, for Mini (see README.md, Develop). Run in a fresh
 // checkout at the candidate, with UAT_COMMIT (40-char sha) and UAT_DIR (a
 // writable evidence dir) set. Prints one JSON line:
 //   {"passed":bool,"version":"<short sha>","checks":[{"name","passed","detail"}]}
