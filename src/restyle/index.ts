@@ -6,7 +6,7 @@
 // merge, merges it, pulls and restarts the dot. Anything else waits for the
 // repo's owner on GitHub. Ported from hev dot's improve_self and ship_self.
 //
-// The dot's repo has this shape, described in its AGENTS.md ("Themes"):
+// The dot's repo has this shape:
 // theme/index.ts exports a Theme (../theme), scripts/icons.py cuts icons,
 // scripts/preview.ts renders the screen without keys, deploy/run.sh restarts it.
 
@@ -22,8 +22,8 @@ export const BRIEF = (who: string, change: string) => `Restyle ${who}'s dot, ask
 
 ${change}
 
-You are changing only how the dot looks, sounds and greets ${who}: theme/ and web/, nothing else. Read AGENTS.md
-("Themes") first. It's a voice assistant on ${who}'s phone, built on ../dots; theme/index.ts is the contract.
+You are changing only how the dot looks, sounds and greets ${who}: theme/ and web/, nothing else. Check the repo’s theme guidance
+if available. It's a voice assistant on ${who}'s phone, built on ../dots; theme/index.ts is the contract.
 
 - Archive the current theme first: copy theme/index.ts and theme/design.ts to theme/past/<current slug>/ (fix their
   relative imports there), so ${who} can come back to it.
@@ -36,7 +36,7 @@ You are changing only how the dot looks, sounds and greets ${who}: theme/ and we
   theme.color at them. Decor images go in web/theme/ (png, jpg, webp or svg) and are served at /theme/<file>.
 - Theme code is only data, CSS, HTML and browser JS: no node: imports, no process, no require, no fetch on the server,
   imports only from ./ inside theme/ or the dots client types. ship_theme refuses anything else.
-- npm test && npm run check must pass. Look at it: run it locally (AGENTS.md says how) and screenshot it with the
+- npm test && npm run check must pass. Look at it: run scripts/preview.ts locally and screenshot it with the
   browser-use skill in light and dark at phone size, and fix anything ugly or unreadable.
 - Open one PR. Its first description line is one plain sentence the dot can read aloud to ${who}, starting
   "Your dot can now look like" or similar. Put the screenshots in the PR. Don't deploy: the dot ships it after a yes.`;

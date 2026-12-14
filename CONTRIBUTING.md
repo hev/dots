@@ -17,7 +17,7 @@ and renderers stay in its own repo.
 
 ## Checks
 
-Node 22.18 or later runs the TypeScript directly. Before every pull request:
+Node 22.18 or later runs the TypeScript directly. Before each commit:
 
 ```sh
 npm ci
@@ -26,9 +26,20 @@ npm run check
 ```
 
 CI runs the same. `scripts/uat preview` is the browser acceptance check (it
-needs Playwright); see the README's Develop section.
+needs Playwright); see the README's Develop section for preview and live checks. Update the checks when the screen changes.
 
 ## Licence
 
 dots is Apache-2.0. By contributing you agree your contribution is licensed
 under it (section 5 of the [LICENSE](LICENSE)).
+
+## Marketing site
+
+Open `marketing/dist/index.html` directly for a local preview. Follow the
+[brand guide](https://hevmind.com/brand). When shared navigation or case copy
+changes, run `node marketing/bin/build-cases.mjs` and review the generated pages.
+Describe screenshots as real interfaces with staged content. Inbox tools work
+with connected email accounts and do not create mailboxes.
+
+Run `node marketing/bin/export.mjs <output-directory>` with an empty destination
+to build the public site from its allowlist. Publish only that output.
